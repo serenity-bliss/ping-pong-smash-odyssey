@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ping Pong Roguelike: Smash Odyssey</title>
+  <meta name="description" content="A 2D Action-Roguelike Ping Pong game with 10-stage tower, 12 synergistic skill cards, multi-phase bosses, Perfect Smash timing, Spin curves, and Dragon Fireball ultimate." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230b132b'/%3E%3Ccircle cx='15' cy='15' r='9' fill='%2306b6d4'/%3E%3Crect x='13' y='21' width='4' height='11' rx='2' fill='%23f97316' transform='rotate(-18 15 26)'/%3E%3Ccircle cx='27' cy='10' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-CIXg1fPR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/style-C1h6Iwq9.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP ARCADE HUD -->
+    <header class="hud-bar">
+      <div class="hud-fighter hud-player">
+        <div class="hud-fighter-top">
+          <span class="fighter-label player-tag">YOU • STRIKER</span>
+          <span id="playerHpText" class="hp-nums">100 / 100</span>
+        </div>
+        <div class="bar-track hp-track">
+          <div id="playerHpFill" class="bar-fill hp-player-fill" style="width: 100%"></div>
+        </div>
+        <div class="gauge-row">
+          <span class="gauge-label">SPECIAL <kbd>Q</kbd>/<kbd>E</kbd></span>
+          <div class="bar-track gauge-track">
+            <div id="playerGaugeFill" class="bar-fill gauge-player-fill" style="width: 0%"></div>
+          </div>
+          <span id="playerGaugeText" class="gauge-nums">0%</span>
+        </div>
+      </div>
+
+      <!-- CENTER STAGE / TOWER / RALLY TRACKER -->
+      <div class="hud-center">
+        <div class="stage-pill">
+          <span id="stageLabel" class="stage-title">STAGE 1 / 10</span>
+          <span id="phaseBadge" class="phase-badge hidden">PHASE 1</span>
+        </div>
+        <div class="rally-strip">
+          <span id="rallyCountText" class="rally-text">RALLY 0</span>
+          <span class="dot-sep">•</span>
+          <span id="ballPowerText" class="power-text">PWR 12</span>
+        </div>
+        <div class="hud-controls">
+          <button id="btnUltimate" type="button" class="btn-mini btn-ult" disabled title="Launch Dragon Fireball (Q or E)">
+            🔥 FIREBALL
+          </button>
+          <button id="btnAudio" type="button" class="btn-mini" title="Toggle Audio">🔊 SFX</button>
+          <button id="btnPause" type="button" class="btn-mini" title="Pause (Esc / P)">PAUSE</button>
+        </div>
+      </div>
+
+      <!-- ENEMY / BOSS HUD -->
+      <div class="hud-fighter hud-enemy">
+        <div class="hud-fighter-top">
+          <span id="enemyHpText" class="hp-nums">70 / 70</span>
+          <span id="enemyNameText" class="fighter-label enemy-tag">KIRA • NOVICE</span>
+        </div>
+        <div class="bar-track hp-track">
+          <div id="enemyHpFill" class="bar-fill hp-enemy-fill" style="width: 100%"></div>
+        </div>
+        <div class="gauge-row">
+          <span id="enemyGaugeText" class="gauge-nums">0%</span>
+          <div class="bar-track gauge-track">
+            <div id="enemyGaugeFill" class="bar-fill gauge-enemy-fill" style="width: 0%"></div>
+          </div>
+          <span id="enemyStatusTag" class="gauge-label">ENEMY</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN ARENA STAGE -->
+    <main class="arena-layout">
+      <div class="stage-column">
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="gameCanvas" width="720" height="820"></canvas>
+
+          <!-- Dynamic Boss Phase / Event Banner -->
+          <div id="eventBanner" class="event-banner hidden">
+            <div id="eventBannerSub" class="event-banner-sub">BOSS PHASE</div>
+            <div id="eventBannerTitle" class="event-banner-title">OVERCLOCK MODE</div>
+          </div>
+
+          <!-- START TITLE OVERLAY -->
+          <div id="startOverlay" class="modal-overlay">
+            <div class="modal-card start-card">
+              <div class="brand-kicker">10-STAGE ACTION ROGUELIKE</div>
+              <h1 class="game-title">PING PONG ROGUELIKE<br/><span class="title-accent">SMASH ODYSSEY</span></h1>
+              <p class="game-tagline">
+                Ascend the 10-stage neon tower. Time Perfect Smashes, curve lethal Spin shots, draft synergistic skill cards, and shatter Robo-Pong MK.V &amp; Grandmaster Kuro.
+              </p>
+              <div class="controls-grid">
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>Touch Drag</kbd> / <kbd>Mouse</kbd> / <kbd>WASD</kbd></div><span>Move Paddle</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>⚡ SMASH</kbd> / <kbd>Space</kbd> / <kbd>L-Click</kbd></div><span>Perfect Smash</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>🌀 SPIN</kbd> / <kbd>Shift</kbd> / <kbd>R-Click</kbd></div><span>Spin Curve / Drop</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>🔥 ULT</kbd> / <kbd>Q</kbd> / <kbd>E</kbd></div><span>Dragon Fireball (100%)</span></div>
+              </div>
+              <div class="start-actions">
+                <button id="btnStartRun" type="button" class="btn-primary">START ODYSSEY</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD DRAFT OVERLAY -->
+          <div id="draftOverlay" class="modal-overlay hidden">
+            <div class="modal-card draft-card">
+              <div class="draft-header">
+                <div>
+                  <div id="draftStageBanner" class="brand-kicker">STAGE 1 CLEARED • +25 HP RESTORED</div>
+                  <h2 class="modal-heading">CHOOSE A SKILL CARD</h2>
+                </div>
+                <button id="btnReroll" type="button" class="btn-reroll">🎲 REROLL (1 LEFT)</button>
+              </div>
+              <div id="draftCardsGrid" class="draft-grid"></div>
+            </div>
+          </div>
+
+          <!-- PAUSE OVERLAY -->
+          <div id="pauseOverlay" class="modal-overlay hidden">
+            <div class="modal-card compact-card">
+              <div class="brand-kicker">MATCH PAUSED</div>
+              <h2 class="modal-heading">SMASH ODYSSEY</h2>
+              <div class="controls-grid compact-ctrls">
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>Touch</kbd> / <kbd>Mouse</kbd> / <kbd>WASD</kbd></div><span>Move</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>Space</kbd> / <kbd>L-Click</kbd></div><span>Perfect Smash</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>Shift</kbd> / <kbd>R-Click</kbd></div><span>Spin / Drop</span></div>
+                <div class="ctrl-item"><div class="ctrl-keys"><kbd>Q</kbd> / <kbd>E</kbd></div><span>Dragon Fireball</span></div>
+              </div>
+              <div class="modal-btn-row">
+                <button id="btnResume" type="button" class="btn-primary">RESUME</button>
+                <button id="btnRestartFromPause" type="button" class="btn-secondary">RESTART RUN</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME OVER / VICTORY OVERLAY -->
+          <div id="endOverlay" class="modal-overlay hidden">
+            <div class="modal-card compact-card">
+              <div id="endKicker" class="brand-kicker">RUN ENDED</div>
+              <h2 id="endTitle" class="modal-heading">GAME OVER</h2>
+              <p id="endSubtitle" class="end-subtitle">You fell on Stage 5.</p>
+              <div id="endStatsGrid" class="end-stats"></div>
+              <div class="modal-btn-row">
+                <button id="btnPlayAgain" type="button" class="btn-primary">NEW RUN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOUCH / QUICK ACTION PAD (Great for phones & multi-touch!) -->
+        <div id="touchActionBar" class="touch-action-bar" aria-label="Touch combat controls">
+          <button id="btnTouchSmash" type="button" class="touch-btn touch-smash">
+            <span class="touch-icon">⚡</span>
+            <span class="touch-label">SMASH</span>
+          </button>
+          <button id="btnTouchSpin" type="button" class="touch-btn touch-spin">
+            <span class="touch-icon">🌀</span>
+            <span class="touch-label">SPIN</span>
+          </button>
+          <button id="btnTouchDrop" type="button" class="touch-btn touch-drop">
+            <span class="touch-icon">⬇️</span>
+            <span class="touch-label">DROP</span>
+          </button>
+          <button id="btnTouchUlt" type="button" class="touch-btn touch-ult" disabled>
+            <span class="touch-icon">🔥</span>
+            <span class="touch-label">FIREBALL</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COLLECTED CARDS & TOWER SIDEBAR / FOOTER BAR -->
+      <aside class="deck-panel">
+        <div class="deck-section">
+          <div class="deck-header">
+            <span class="deck-title">TOWER PROGRESS</span>
+            <span id="towerCountText" class="deck-meta">1 / 10</span>
+          </div>
+          <div id="towerNodes" class="tower-nodes"></div>
+        </div>
+
+        <div class="deck-section deck-cards-wrap">
+          <div class="deck-header">
+            <span class="deck-title">ACTIVE SKILL CARDS</span>
+            <span id="cardCountText" class="deck-meta">0 CARDS</span>
+          </div>
+          <div id="collectedCards" class="collected-cards">
+            <div class="empty-deck">Win Stage 1 to draft your first skill card!</div>
+          </div>
+        </div>
+
+        <div class="deck-section tips-section">
+          <div class="deck-header">
+            <span class="deck-title">COMBAT GUIDE</span>
+          </div>
+          <ul class="tips-list">
+            <li><strong class="tip-cyan">Perfect Smash:</strong> Press <kbd>Space</kbd> / <kbd>L-Click</kbd> when ball enters the golden timing ring.</li>
+            <li><strong class="tip-amber">Spin &amp; Drop:</strong> Hold/tap <kbd>Shift</kbd> / <kbd>R-Click</kbd> to curve. Combine with <kbd>S</kbd> for a fast Drop Shot.</li>
+            <li><strong class="tip-red">Boss Counters:</strong> Perfect Smash MK.V's red Laser Shot to trigger Overheat; break Kuro's Parry with Perfect Smash or Spin!</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+</body>
+</html>
